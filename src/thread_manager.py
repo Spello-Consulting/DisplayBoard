@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 # SCLogger minimal interface we rely on:
 # - log_message(msg, category)
-# - log_fatal_error(msg, report_stack=False)
+# - log_fatal_error(msg, report_stack=False, exit_app=True)
 
 
 @dataclass
@@ -99,10 +99,26 @@ class ManagedThread:
 
 
 class ThreadManager:
-    def __init__(self, logger: Any, global_stop: threading.Event | None = None, exit_on_fatal: bool = True):  # NEW: exit_on_fatal parameter
+    def __init__(
+        self,
+        logger: Any,
+        global_stop: threading.Event | None = None,
+        exit_on_fatal: bool = True,
+        before_exit: Callable[[], None] | None = None,
+    ):
+        """Initialise the thread manager.
+
+        Args:
+            logger: SCLogger instance (or compatible) used for logging.
+            global_stop: Shared stop event for all managed threads.
+            exit_on_fatal: If True, terminate the process when a thread crashes fatally.
+            before_exit: Optional hook called just before the process exits after a fatal crash
+                (e.g. to report a failed heartbeat).
+        """
         self.logger = logger
         self.global_stop = global_stop or threading.Event()
-        self.exit_on_fatal = exit_on_fatal  # NEW
+        self.exit_on_fatal = exit_on_fatal
+        self.before_exit = before_exit
         self._threads: list[ManagedThread] = []
         self._lock = threading.Lock()
 
@@ -140,7 +156,12 @@ class ThreadManager:
         time.sleep(2.0)
 
         # Force exit
-        self.logger.log_fatal_error(f"Thread [{thread_name}] crashed fatally. Shutting down application.", report_stack=True)
+        self.logger.log_fatal_error(f"Thread [{thread_name}] crashed fatally. Shutting down application.", report_stack=True, exit_app=False)
+        if self.before_exit:
+            try:
+                self.before_exit()
+            except Exception as e:  # noqa: BLE001
+                self.logger.log_message(f"before_exit hook failed: {e}", "error")
         os._exit(1)
 
     def start_all(self) -> None:

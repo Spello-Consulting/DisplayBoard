@@ -95,6 +95,15 @@ Examples:
     }
 
 
+def report_fatal_heartbeat(logger: SCLogger) -> None:
+    """Report a fatal error to the heartbeat monitor.
+
+    Args:
+        logger: The logger instance used to report the heartbeat failure.
+    """
+    logger.ping_heartbeat(is_fail=True)
+
+
 def main():  # noqa: PLR0915
     """Main entry point for the DisplayBoard app."""
     wake_event = Event()    # Wakes the main controller loop from a timed sleep
@@ -131,7 +140,10 @@ def main():  # noqa: PLR0915
 
     # Initialize the SC_Logger class
     try:
-        logger = SCLogger(config.get_logger_settings())
+        heartbeat_config = config.get("HeartbeatMonitor")
+        if not isinstance(heartbeat_config, dict):
+            heartbeat_config = None
+        logger = SCLogger(config.get_logger_settings(), heartbeat_config=heartbeat_config)
         # Setup email
         logger.register_email_settings(config.get_email_settings())
     except (RuntimeError, TypeError, ValueError) as e:
@@ -157,7 +169,11 @@ def main():  # noqa: PLR0915
         return
 
     # Now start the thread manager and create our worker threads
-    tm = ThreadManager(logger, global_stop=stop_event)
+    tm = ThreadManager(
+        logger,
+        global_stop=stop_event,
+        before_exit=lambda: report_fatal_heartbeat(logger),
+    )
 
     # Manage the controller loop as a thread too
     tm.add(

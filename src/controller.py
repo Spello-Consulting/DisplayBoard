@@ -201,6 +201,9 @@ class AppController:
         # Check for fatal error recovery
         self._check_fatal_error_recovery()
 
+        # Ping the heartbeat monitor - SCLogger takes care of the frequency checks
+        self.logger.ping_heartbeat()
+
         # Trim the logfile if needed
         self._trim_logfile_if_needed()
 

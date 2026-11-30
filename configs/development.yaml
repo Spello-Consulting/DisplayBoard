@@ -99,8 +99,6 @@ TopicCalendar:
         - "GV Operational Calendar"
 
   
-
-
 # Define a list of web pages that can be included as a topic in a display board. Multiple pages are supported and the app will reference then my name
 TopicWebPage:
   - Name: "Cat Pics"  # Identifying name for the web page. This is used to reference this page in the topic_webpage. This name must not have any spaces.
@@ -109,3 +107,9 @@ TopicWebPage:
   - Name: "News"  
     URL: "https://www.bbc.com/news"  
     RefreshIntervalSec: 300
+
+
+HeartbeatMonitor:
+  Enable: True
+  WebsiteURL: https://sydneyapp.desmana-eagle.ts.net:8444/ping/dxtpntnko7fudiehq7rjug/development-testing
+  HeartbeatTimeout: 10

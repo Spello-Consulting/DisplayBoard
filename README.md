@@ -20,6 +20,10 @@ The board page adds a hash of `board.js` and `styles.css` to their URLs (`/stati
 
 The PowerController DataAPI reports a `LastReadingTime` for each temperature probe. If a probe's latest reading is older than `TopicPowerController.TempProbeMaxAgeHours` (2 hours by default), its `temperature` is sent to boards as `null` and the board shows `—` in place of the reading. Set `TempProbeMaxAgeHours` to 0 to always show the reading. A probe with no `LastReadingTime` is always shown.
 
+## Heartbeat monitor
+
+Set `HeartbeatMonitor.Enable` to `True` and give a `WebsiteURL` to have the app ping an uptime monitor such as BetterStack or Healthchecks. The main controller loop sends the ping, no more than once every `Frequency` seconds (30 by default). If a worker thread crashes fatally, the app sends a failure ping before it exits. `sc-foundation` validates the `HeartbeatMonitor` section and sends the pings. See `config_example.yaml` for the settings.
+
 Run the tests with:
 
 ```bash

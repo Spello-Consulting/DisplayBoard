@@ -111,3 +111,8 @@ TopicWebPage:
   - Name: "News"  
     URL: "https://www.bbc.com/news"  
     RefreshIntervalSec: 300
+
+HeartbeatMonitor:
+  Enable: True
+  WebsiteURL: https://sydneyapp.desmana-eagle.ts.net:8444/ping/dxtpntnko7fudiehq7rjug/sydney-displayboard
+  HeartbeatTimeout: 10

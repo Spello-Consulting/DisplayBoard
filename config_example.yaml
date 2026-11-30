@@ -31,6 +31,15 @@ Email:
   SubjectPrefix: "[My DisplayBoard]: "      # A prefix to add to the email subject line
 
 
+# Optionally ping a heartbeat / uptime monitor (e.g. BetterStack or Healthchecks) from the main controller loop.
+# If the app crashes fatally, a failure ping is sent to <WebsiteURL>/fail before it exits.
+HeartbeatMonitor:
+  Enable: False                 # Set to True to enable heartbeat pings
+  WebsiteURL: <Your heartbeat URL here>  # The URL to ping
+  HeartbeatTimeout: 10          # Timeout in seconds for each ping (1-60)
+  # Frequency: 30               # Optional: minimum number of seconds between pings. Defaults to 30.
+
+
 # List of DisplayBoards to be displayed on the web interface. 
 DisplayBoards:
   AutoRotateSec: 0  # How often to rotate the display boards (in seconds). Set to 0 to disable auto-rotation.
