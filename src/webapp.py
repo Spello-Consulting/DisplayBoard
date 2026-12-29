@@ -213,9 +213,9 @@ def _register_routes(app: FastAPI, controller: AppController, config: SCConfigMa
         board_name = board_cfg.get("Name", f"Board {board_index + 1}")
 
         return templates.TemplateResponse(
+            request,
             template_file,
             {
-                "request": request,
                 "global_data": snapshot.get("global", {}),
                 "board_name": board_name,
                 "board_index": board_index,
